@@ -1,0 +1,12 @@
+#!/bin/sh
+
+firefox-esr &
+thunar &
+geany &
+nm-applet &
+udiskie --tray --automount --no-notify &
+
+xset s 300 300
+xset dpms 0 0 600
+sleep 20
+xfce4-terminal -e "sh -c 'doas sh -c \"apk update && apk upgrade\"; exec sh'" &

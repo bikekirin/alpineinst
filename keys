@@ -1,0 +1,1 @@
+key "Ctrl+Alt+p" doas /usr/local/bin/touchpad-reset
