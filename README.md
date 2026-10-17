@@ -1,63 +1,134 @@
-# x205ta2g32g alpielinux icewmの設定方法
+# x205ta2g32g Alpine Linux icewmの設定方法
 
 ## 注意：フォルダが無ければ先に作る
+設定ファイルを配置するディレクトリが存在しない場合は、事前に `mkdir -p` などで作成してください。
+（例: `doas mkdir -p /etc/X11/xorg.conf.d`）
+
+---
 
 ## リポジトリの変更
-1. 設定ファイル /etc/apk/repositories
+1. 設定ファイル `/etc/apk/repositories`
+`community` リポジトリのコメントアウトを外し、testing版パッケージ（fcitx5-mozc等）を利用する場合は `@testing` タグ付きリポジトリを追加します。
+```text
+http://dl-cdn.alpinelinux.org/alpine/v3.20/main
+http://dl-cdn.alpinelinux.org/alpine/v3.20/community
+@testing http://dl-cdn.alpinelinux.org/alpine/edge/testing
+```
+2. インデックス更新
+```sh
+doas apk update
+```
+
+---
 
 ## タッチパッド設定方法
+1. パッケージのインストール
 ```sh
-apk add xf86-input-libinput libinput eudev xinput
-setup-devd udev
+doas apk add xf86-input-libinput libinput eudev xinput
+doas setup-devd udev
 ```
-設定ファイル /etc/X11/xorg.conf.d/90-touchpad.conf
+2. 設定ファイル `/etc/X11/xorg.conf.d/90-touchpad.conf`
+タップでクリック（Tapping）やナチュラルスクロールを有効化します。
+```conf
+Section "InputClass"
+    Identifier "touchpad"
+    MatchIsTouchpad "on"
+    Driver "libinput"
+    Option "Tapping" "on"
+    Option "NaturalScrolling" "true"
+EndSection
+```
+
+---
 
 ## zram設定方法
 1. インストール
 ```sh
 doas apk add zram-init
 ```
-2. 設定ファイル /etc/conf.d/zram-init
+2. 設定ファイル `/etc/conf.d/zram-init`
+RAM 2GB環境に合わせて、サイズや圧縮アルゴリズムを指定します（例: 2GB swap）。
+```sh
+num_devices=1
+type0="swap"
+size0="2048"
+algo0="lz4"
+```
 3. サービスの有効化と起動
 ```sh
 doas rc-update add zram-init boot
 doas rc-service zram-init start
 ```
 
+---
+
 ## 自動ログイン
 1. agettyをインストール
 ```sh
 doas apk add agetty
 ```
-2. 設定ファイル /etc/inittab
+2. 設定ファイル `/etc/inittab`
+`tty1` の行を agetty の自動ログイン設定に書き換えます（`<username>` は自身のユーザー名に置換）。
+```text
+# 既存の tty1 行をコメントアウト
+# tty1::respawn:/sbin/getty 38400 tty1
+tty1::respawn:/sbin/agetty --autologin <username> --noclear 38400 tty1 linux
+```
+
+---
 
 ## 自動でstartx
-1. 設定ファイル ~/.profile
+1. 設定ファイル `~/.profile`
+ログイン時に tty1 であれば自動的に startx を起動する設定を追記します。
+```sh
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec startx
+fi
+```
+
+---
 
 ## 日本語設定
-1. インストール
+1. パッケージのインストール（日本語フォントも含む）
 ```sh
-doas apk add musl-locales musl-locales-lang
+doas apk add musl-locales musl-locales-lang font-noto-cjk
 doas apk add fcitx5 fcitx5-gtk fcitx5-qt fcitx5-mozc@testing
 ```
-2. 
-
+2. 環境変数の設定 (`~/.profile` に追記)
+```sh
+export LANG=ja_JP.UTF-8
+export XMODIFIERS=@im=fcitx
+export GTK_IM_MODULE=fcitx
+export QT_IM_MODULE=fcitx
+```
 3. Mozcを有効化
-startx後、ターミナルで:
+startx後、ターミナルで設定ツールを起動して「入力メソッド」に Mozc を追加します。
 ```sh
 fcitx5-configtool
 ```
 
+---
+
 ## スタートアップ設定
-1. 設定ファイル ~/.profile
-2. 
-実行権限を付ける
+1. 設定ファイル `~/.icewm/startup`
+IceWM 起動時に fcitx5 をバックグラウンドで自動起動させます。
+```sh
+#!/bin/sh
+fcitx5 -d &
+```
+2. 実行権限を付ける
 ```sh
 chmod +x ~/.icewm/startup
 ```
 
+---
 
-## pythonインストール
-
-
-
+## Pythonインストール
+1. Python3 と pip のインストール
+```sh
+doas apk add python3 py3-pip
+```
+必要に応じて仮想環境用パッケージも追加します：
+```sh
+doas apk add py3-virtualenv
+```
