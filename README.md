@@ -1,5 +1,11 @@
 # x205ta2g32g Alpine Linux icewmの設定方法
 
+## 内蔵eccから起動しない不具合解消
+boot/efi/EFI/BOOT/BOOTIA32.EFI
+boot/efi/EFI/BOOT/grub.cfg
+boot/efi/boot/grub/grub.cfg
+boot/grub/grub.cfg
+
 ## 一括セットアップ（setup.sh）
 本リポジトリの設定やパッケージインストールを一括で自動適用するスクリプトを用意しています。
 
@@ -19,6 +25,19 @@ chmod +x setup.sh
 ### 注意：フォルダが無ければ先に作る
 設定ファイルを配置するディレクトリが存在しない場合は、事前に `mkdir -p` などで作成してください。
 （例: `doas mkdir -p /etc/X11/xorg.conf.d`）
+
+---
+
+## 内蔵eMMCから起動しない不具合解消
+ASUS X205TA（32bit UEFI環境）で内蔵eMMCからAlpine Linuxを起動できるようにするため、32bit UEFI用ブートローダー（`BOOTIA32.EFI`）およびGRUB設定を配置します。
+
+```sh
+doas mkdir -p /boot/efi/EFI/BOOT /boot/efi/boot/grub
+doas cp boot/efi/EFI/BOOT/BOOTIA32.EFI /boot/efi/EFI/BOOT/
+doas cp boot/efi/EFI/BOOT/grub.cfg /boot/efi/EFI/BOOT/
+doas cp boot/efi/boot/grub/grub.cfg /boot/efi/boot/grub/
+```
+※ `/boot/grub/grub.cfg` に既にカーネル起動設定（menuentry等）が存在する場合は、上書きしないようご注意ください。
 
 ---
 

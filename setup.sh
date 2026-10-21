@@ -41,9 +41,75 @@ echo " 対象ユーザー: $TARGET_USER ($TARGET_HOME)"
 echo "=========================================================="
 
 # ------------------------------------------------------------------------------
-# 1. リポジトリの変更と更新
+# 1. 内蔵eMMC起動不具合の解消 (32bit UEFI ブートローダー・GRUB設定の配置)
 # ------------------------------------------------------------------------------
-echo "==> [1/7] リポジトリの設定と更新..."
+echo "==> [1/8] 内蔵eMMC起動不具合の解消（BOOTIA32.EFI と GRUB 設定の配置）..."
+
+if [ -d "/boot/efi" ]; then
+    mkdir -p /boot/efi/EFI/BOOT
+    mkdir -p /boot/efi/boot/grub
+
+    # 32bit UEFI 用ブートローダー (BOOTIA32.EFI) の配置
+    if [ -f "boot/efi/EFI/BOOT/BOOTIA32.EFI" ]; then
+        cp -f boot/efi/EFI/BOOT/BOOTIA32.EFI /boot/efi/EFI/BOOT/BOOTIA32.EFI
+        echo "   -> /boot/efi/EFI/BOOT/BOOTIA32.EFI を配置しました"
+    fi
+
+    # ESP 内の grub.cfg の配置
+    if [ -f "boot/efi/EFI/BOOT/grub.cfg" ]; then
+        cp -f boot/efi/EFI/BOOT/grub.cfg /boot/efi/EFI/BOOT/grub.cfg
+        echo "   -> /boot/efi/EFI/BOOT/grub.cfg を配置しました"
+    fi
+    if [ -f "boot/efi/boot/grub/grub.cfg" ]; then
+        cp -f boot/efi/boot/grub/grub.cfg /boot/efi/boot/grub/grub.cfg
+        echo "   -> /boot/efi/boot/grub/grub.cfg を配置しました"
+    fi
+
+    # 現在のルートパーティション UUID を検出し、grub.cfg 内の UUID を整合
+    ROOT_DEV=$(df / | tail -n 1 | awk '{print $1}')
+    CURRENT_UUID=""
+    if command -v blkid >/dev/null 2>&1; then
+        CURRENT_UUID=$(blkid -s UUID -o value "$ROOT_DEV" 2>/dev/null || true)
+    fi
+    if [ -z "$CURRENT_UUID" ]; then
+        for link in /dev/disk/by-uuid/*; do
+            if [ -e "$link" ] && [ "$(readlink -f "$link")" = "$ROOT_DEV" ]; then
+                CURRENT_UUID=$(basename "$link")
+                break
+            fi
+        done
+    fi
+
+    if [ -n "$CURRENT_UUID" ]; then
+        [ -f "/boot/efi/EFI/BOOT/grub.cfg" ] && sed -i "s/--set=root [0-9a-fA-F-]*/--set=root $CURRENT_UUID/" /boot/efi/EFI/BOOT/grub.cfg 2>/dev/null || true
+        [ -f "/boot/efi/boot/grub/grub.cfg" ] && sed -i "s/--set=root [0-9a-fA-F-]*/--set=root $CURRENT_UUID/" /boot/efi/boot/grub/grub.cfg 2>/dev/null || true
+    fi
+else
+    echo "   警告: /boot/efi が見つかりません。EFI パーティションがマウントされているか確認してください。"
+fi
+
+# /boot/grub/grub.cfg の配置（既存のカーネル起動設定がある場合は上書きせず保護）
+mkdir -p /boot/grub
+if [ -f "boot/grub/grub.cfg" ]; then
+    if [ -f "/boot/grub/grub.cfg" ] && grep -q "menuentry" "/boot/grub/grub.cfg" 2>/dev/null; then
+        echo "   -> /boot/grub/grub.cfg には既にカーネル起動設定 (menuentry) が存在するため上書きをスキップしました"
+    else
+        if command -v update-grub >/dev/null 2>&1; then
+            echo "   -> update-grub を実行してカーネル起動設定を生成します..."
+            update-grub || true
+        fi
+        if [ ! -f "/boot/grub/grub.cfg" ] || ! grep -q "menuentry" "/boot/grub/grub.cfg" 2>/dev/null; then
+            [ -f "/boot/grub/grub.cfg" ] && cp -f /boot/grub/grub.cfg /boot/grub/grub.cfg.bak
+            cp -f boot/grub/grub.cfg /boot/grub/grub.cfg
+            echo "   -> /boot/grub/grub.cfg を配置しました"
+        fi
+    fi
+fi
+
+# ------------------------------------------------------------------------------
+# 2. リポジトリの変更と更新
+# ------------------------------------------------------------------------------
+echo "==> [2/8] リポジトリの設定と更新..."
 mkdir -p /etc/apk
 if [ -f "etc/apk/repositories" ]; then
     cp etc/apk/repositories /etc/apk/repositories
@@ -57,9 +123,9 @@ fi
 apk update
 
 # ------------------------------------------------------------------------------
-# 2. タッチパッドの設定
+# 3. タッチパッドの設定
 # ------------------------------------------------------------------------------
-echo "==> [2/7] タッチパッド関連パッケージのインストールと設定..."
+echo "==> [3/8] タッチパッド関連パッケージのインストールと設定..."
 apk add xf86-input-libinput libinput eudev xinput
 setup-devd udev
 
@@ -67,7 +133,7 @@ mkdir -p /etc/X11/xorg.conf.d
 if [ -f "etc/x11/xorg.conf.d/90-touchpad.conf" ]; then
     cp etc/x11/xorg.conf.d/90-touchpad.conf /etc/X11/xorg.conf.d/90-touchpad.conf
 elif [ -f "etc/X11/xorg.conf.d/90-touchpad.conf" ]; then
-    cp etc/X11/xorg.conf.d/90-touchpad.conf /etc/X11/xorg.conf.d/90-touchpad.conf
+    cp etc/x11/xorg.conf.d/90-touchpad.conf /etc/X11/xorg.conf.d/90-touchpad.conf
 else
     cat << 'EOF' > /etc/X11/xorg.conf.d/90-touchpad.conf
 Section "InputClass"
@@ -81,9 +147,9 @@ EOF
 fi
 
 # ------------------------------------------------------------------------------
-# 3. zram の設定
+# 4. zram の設定
 # ------------------------------------------------------------------------------
-echo "==> [3/7] zram のインストールと設定..."
+echo "==> [4/8] zram のインストールと設定..."
 apk add zram-init
 
 mkdir -p /etc/conf.d
@@ -102,9 +168,9 @@ rc-update add zram-init boot
 rc-service zram-init start || true
 
 # ------------------------------------------------------------------------------
-# 4. 自動ログインの設定 (agetty)
+# 5. 自動ログインの設定 (agetty)
 # ------------------------------------------------------------------------------
-echo "==> [4/7] agetty のインストールと自動ログイン設定..."
+echo "==> [5/8] agetty のインストールと自動ログイン設定..."
 apk add agetty
 
 if [ -f "etc/inittab" ]; then
@@ -114,16 +180,16 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 5. 日本語環境の設定
+# 6. 日本語環境の設定
 # ------------------------------------------------------------------------------
-echo "==> [5/7] 日本語ロケール・フォント・fcitx5-mozc のインストール..."
+echo "==> [6/8] 日本語ロケール・フォント・fcitx5-mozc のインストール..."
 apk add musl-locales musl-locales-lang font-noto-cjk
 apk add fcitx5 fcitx5-gtk fcitx5-qt fcitx5-mozc@testing
 
 # ------------------------------------------------------------------------------
-# 6. 自動 startx & IceWM スタートアップ設定
+# 7. 自動 startx & IceWM スタートアップ設定
 # ------------------------------------------------------------------------------
-echo "==> [6/7] ユーザー環境変数 (~/.profile) と IceWM スタートアップの設定..."
+echo "==> [7/8] ユーザー環境変数 (~/.profile) と IceWM スタートアップの設定..."
 mkdir -p "$TARGET_HOME/.icewm"
 
 PROFILE_FILE="$TARGET_HOME/.profile"
@@ -165,9 +231,9 @@ chmod +x "$STARTUP_FILE"
 chown -R "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.icewm" "$PROFILE_FILE" 2>/dev/null || true
 
 # ------------------------------------------------------------------------------
-# 7. Python のインストール
+# 8. Python のインストール
 # ------------------------------------------------------------------------------
-echo "==> [7/7] Python3 関連パッケージのインストール..."
+echo "==> [8/8] Python3 関連パッケージのインストール..."
 apk add python3 py3-pip py3-virtualenv
 
 # ------------------------------------------------------------------------------
