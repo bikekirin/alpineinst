@@ -33,7 +33,7 @@ boot/grub/grub.cfg
 ---
 
 ## 一括セットアップ（setup.sh）
-本リポジトリの設定やパッケージインストールを一括で自動適用するスクリプトを用意しています。
+本リポジトリの設定やパッケージインストール、各種アプリケーションのユーザー設定（`~/.config`）を一括で自動適用するスクリプトを用意しています。
 
 ### 実行方法
 ターミナルで以下のコマンドを実行します：
@@ -42,7 +42,8 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-スクリプト完了後は、システムの再起動（または再ログイン）を行い、X11 起動後にターミナルで `fcitx5-configtool` を実行して Mozc を入力メソッドに追加してください。
+スクリプト完了後は、システムの再起動（または再ログイン）を行ってください。
+`home/hito/.config` の設定も自動適用されるため、Mozc は初期状態で入力メソッドに登録されています（キーボード設定の確認・変更を行いたい場合は `fcitx5-configtool` を実行してください）。
 
 ---
 
@@ -163,7 +164,7 @@ export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx
 ```
 3. Mozcを有効化
-startx後、ターミナルで設定ツールを起動して「入力メソッド」に Mozc を追加します。
+後述の「ユーザー設定ファイル（`~/.config`）の設定」で `home/hito/.config/fcitx5/profile` を配置した場合は自動で Mozc が有効化されます。手動で設定ツールから追加・確認したい場合は以下を実行します：
 ```sh
 fcitx5-configtool
 ```
@@ -193,3 +194,21 @@ doas apk add python3 py3-pip
 ```sh
 doas apk add py3-virtualenv
 ```
+
+---
+
+## ユーザー設定ファイル（~/.config）の設定
+本リポジトリに含まれる各種アプリケーション設定（fcitx5、Geany、Thunar 等）をユーザーのホームディレクトリに配置します。
+
+```sh
+# ディレクトリを作成して設定ファイルを配置
+mkdir -p ~/.config
+cp -r home/hito/.config/* ~/.config/
+```
+
+### 反映される主な設定
+- **fcitx5 (`~/.config/fcitx5/`)**: 日本語入力（Mozc）の有効化設定（`profile`）、キーバインド設定（`config`）
+- **Geany (`~/.config/geany/`)**: フォントやインデント等のエディタ設定（`geany.conf`）、Markdown プレビューコマンド定義（`filedefs/`）
+- **Thunar / Xfce (`~/.config/Thunar/`, `~/.config/xfce4/`)**: 右クリック「ここで端末を開く」アクション、ショートカットキー、ウィンドウ表示設定、ターミナル設定
+- **MIME設定 (`~/.config/mimeapps.list`)**: テキスト・Markdown ファイルを Geany で開く関連付け設定
+- **NetSurf (`~/.config/netsurf/`)**: ブックマーク初期設定（`Hotlist`）

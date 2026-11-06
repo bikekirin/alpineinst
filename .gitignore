@@ -1,0 +1,48 @@
+# OS generated files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Editor backup & temporary files
+*~
+*.swp
+*.swo
+*.bak
+.goutputstream-*
+**/.goutputstream-*
+
+# Runtime sockets, locks & IPC
+*.sock
+*.socket
+*.ipc
+*.lock
+*.pid
+**/*_socket*
+**/.config/ibus/bus/
+**/.config/fcitx/dbus/
+
+# mozc (input history, encryption keys, learning DBs)
+**/.config/mozc/
+
+# Browser / Web cookies & history
+**/Cookies
+**/URLs
+**/.config/*/Cookies*
+**/.config/*/History*
+**/.cache/
+
+# Application sessions & state
+**/.config/geany/session.conf
+
+# fcitx5 backup files & layout cache
+**/.config/fcitx5/profile_*
+**/.config/fcitx5/conf/notifications.conf_*
+**/.config/fcitx5/conf/cached_layouts
+
+# Keys & Secrets
+*.key
+*.pem
+id_rsa*
+id_ed25519*
+.env
+.env.*

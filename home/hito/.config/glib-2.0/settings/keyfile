@@ -1,0 +1,17 @@
+[org/gtk/settings/file-chooser]
+window-position=(266, -4)
+window-size=(1096, 721)
+date-format='regular'
+location-mode='path-bar'
+show-hidden=false
+show-size-column=true
+show-type-column=true
+sidebar-width=174
+sort-column='name'
+sort-directories-first=false
+sort-order='ascending'
+type-format='category'
+
+[org/gnome/nm-applet/eap/4a1e9201-230e-4ea4-86f4-cc6e25878f56]
+ignore-ca-cert=false
+ignore-phase2-ca-cert=false

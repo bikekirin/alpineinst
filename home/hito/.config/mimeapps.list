@@ -1,0 +1,9 @@
+[Default Applications]
+text/markdown=geany.desktop
+text/plain=geany.desktop
+application/x-zerosize=geany.desktop
+
+[Added Associations]
+text/markdown=geany.desktop;
+text/plain=geany.desktop;
+application/x-zerosize=geany.desktop;
