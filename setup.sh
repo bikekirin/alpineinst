@@ -238,7 +238,7 @@ if [ -d "home/hito/.config" ]; then
     mkdir -p "$TARGET_HOME/.config"
     cp -r home/hito/.config/* "$TARGET_HOME/.config/"
     chown -R "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.config"
-    echo "   -> $TARGET_HOME/.config に設定ファイル（fcitx5, Geany, Thunar 等）を配置しました"
+    echo "   -> $TARGET_HOME/.config に設定ファイル（fcitx5, Neovim, Geany, Thunar 等）を配置しました"
 fi
 
 # ------------------------------------------------------------------------------

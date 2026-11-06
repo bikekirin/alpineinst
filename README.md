@@ -208,6 +208,7 @@ cp -r home/hito/.config/* ~/.config/
 
 ### 反映される主な設定
 - **fcitx5 (`~/.config/fcitx5/`)**: 日本語入力（Mozc）の有効化設定（`profile`）、キーバインド設定（`config`）
+- **Neovim (`~/.config/nvim/`)**: 挿入モード時の `jj` で Esc（ノーマルモード復帰）キーマッピング（`init.lua`）
 - **Geany (`~/.config/geany/`)**: フォントやインデント等のエディタ設定（`geany.conf`）、Markdown プレビューコマンド定義（`filedefs/`）
 - **Thunar / Xfce (`~/.config/Thunar/`, `~/.config/xfce4/`)**: 右クリック「ここで端末を開く」アクション、ショートカットキー、ウィンドウ表示設定、ターミナル設定
 - **MIME設定 (`~/.config/mimeapps.list`)**: テキスト・Markdown ファイルを Geany で開く関連付け設定
