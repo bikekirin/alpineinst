@@ -185,6 +185,34 @@ chmod +x ~/.icewm/startup
 
 ---
 
+## i3wm 環境の導入・起動設定
+IceWM と切り替えて i3wm を利用する場合は、以下のパッケージ導入および起動設定を行います。
+
+1. パッケージのインストール
+```sh
+doas apk add i3wm i3status dmenu
+```
+2. i3 用起動スクリプト `~/.xinitrc.i3` の配置
+```sh
+cp home/hito/.xinitrc.i3 ~/.xinitrc.i3
+chmod +x ~/.xinitrc.i3
+```
+3. `~/.profile` での起動切り替え設定（任意）
+`~/.use-i3` ファイルの有無で IceWM と i3wm を切り替えられるようにします：
+```sh
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    if [ -f "$HOME/.use-i3" ]; then
+        exec startx "$HOME/.xinitrc.i3"
+    else
+        exec startx
+    fi
+fi
+```
+- i3wm を有効化する場合: `touch ~/.use-i3`
+- IceWM に戻す場合: `rm ~/.use-i3`
+
+---
+
 ## Pythonインストール
 1. Python3 と pip のインストール
 ```sh
@@ -198,7 +226,7 @@ doas apk add py3-virtualenv
 ---
 
 ## ユーザー設定ファイル（~/.config）の設定
-本リポジトリに含まれる各種アプリケーション設定（fcitx5、Geany、Thunar 等）をユーザーのホームディレクトリに配置します。
+本リポジトリに含まれる各種アプリケーション設定（i3wm、i3status、fcitx5、Geany、Thunar 等）をユーザーのホームディレクトリに配置します。
 
 ```sh
 # ディレクトリを作成して設定ファイルを配置
@@ -207,6 +235,8 @@ cp -r home/hito/.config/* ~/.config/
 ```
 
 ### 反映される主な設定
+- **i3wm (`~/.config/i3/`)**: モディファイアキー（Windows キー / `Mod4`）、ウィンドウ境界線（`default_border pixel 2`）、i3bar 設定（`config`）
+- **i3status (`~/.config/i3status/`)**: i3bar に表示するステータス項目（WiFi、LAN、バッテリー、ディスク、ロード、メモリ、時刻）設定（`config`）
 - **fcitx5 (`~/.config/fcitx5/`)**: 日本語入力（Mozc）の有効化設定（`profile`）、キーバインド設定（`config`）
 - **Neovim (`~/.config/nvim/`)**: 挿入モード時の `jj` で Esc（ノーマルモード復帰）キーマッピング（`init.lua`）
 - **Geany (`~/.config/geany/`)**: フォントやインデント等のエディタ設定（`geany.conf`）、Markdown プレビューコマンド定義（`filedefs/`）
