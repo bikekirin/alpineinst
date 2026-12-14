@@ -264,6 +264,13 @@ apk add python3 py3-pip py3-virtualenv
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
 apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pulseaudio-utils
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus
+# 音声サーバー本体（pactl の接続先）。pipewire-pulse が PulseAudio 互換を提供する
+apk add pipewire wireplumber pipewire-pulse pipewire-alsa
+addgroup "$TARGET_USER" audio 2>/dev/null || true
+# PipeWire はユーザーサービスで起動する（Alpine 3.22 以降、Xorg は xorg runlevel）
+su "$TARGET_USER" -c 'rc-update -U add pipewire xorg' 2>/dev/null || true
+su "$TARGET_USER" -c 'rc-update -U add wireplumber xorg' 2>/dev/null || true
+su "$TARGET_USER" -c 'rc-update -U add pipewire-pulse xorg' 2>/dev/null || true
 
 # ------------------------------------------------------------------------------
 # 完了
