@@ -190,16 +190,10 @@ IceWM と切り替えて i3wm を利用する場合は、以下のパッケー�
 
 1. パッケージのインストール
 ```sh
-doas apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pulseaudio-utils
+doas apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet
 # IceWM・ターミナル・設定ファイルのあるアプリ・土台
 # （setup.sh の [10/10] でも同じものをインストールします）
 doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus
-# 音声サーバー本体（pactl の接続先）
-doas apk add pipewire wireplumber pipewire-pulse pipewire-alsa
-doas addgroup $USER audio
-rc-update -U add pipewire xorg
-rc-update -U add wireplumber xorg
-rc-update -U add pipewire-pulse xorg
 ```
 2. i3 用起動スクリプト `~/.xinitrc.i3` の配置
 ```sh
