@@ -262,7 +262,7 @@ apk add python3 py3-pip py3-virtualenv
 # 10. i3wm 関連パッケージのインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
-apk add i3wm i3status dmenu dex xss-lock i3lock network-manager-applet pulseaudio-utils
+apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pulseaudio-utils
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus
 
 # ------------------------------------------------------------------------------
