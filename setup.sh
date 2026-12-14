@@ -251,6 +251,13 @@ if [ -d "home/hito/.config" ]; then
     chown -R "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.config"
     echo "   -> $TARGET_HOME/.config に設定ファイル（i3, i3status, fcitx5, Neovim, Geany, Thunar 等）を配置しました"
 fi
+# Firefox ESR 軽量設定スクリプトの配置
+if [ -f "home/hito/.local/bin/firefox-esr-light.sh" ]; then
+    mkdir -p "$TARGET_HOME/.local/bin"
+    cp -f home/hito/.local/bin/firefox-esr-light.sh "$TARGET_HOME/.local/bin/"
+    chmod +x "$TARGET_HOME/.local/bin/firefox-esr-light.sh"
+    chown -R "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.local"
+fi
 
 # ------------------------------------------------------------------------------
 # 9. Python のインストール
@@ -262,8 +269,8 @@ apk add python3 py3-pip py3-virtualenv
 # 10. i3wm 関連パッケージのインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
-apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet
-apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus
+apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pulseaudio-utils
+apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
 
 # ------------------------------------------------------------------------------
 # 完了

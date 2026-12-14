@@ -190,10 +190,10 @@ IceWM と切り替えて i3wm を利用する場合は、以下のパッケー�
 
 1. パッケージのインストール
 ```sh
-doas apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet
+doas apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pulseaudio-utils
 # IceWM・ターミナル・設定ファイルのあるアプリ・土台
 # （setup.sh の [10/10] でも同じものをインストールします）
-doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus
+doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
 ```
 2. i3 用起動スクリプト `~/.xinitrc.i3` の配置
 ```sh
