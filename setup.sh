@@ -252,6 +252,14 @@ if [ -d "home/hito/.config" ]; then
     echo "   -> $TARGET_HOME/.config に設定ファイル（i3, i3status, fcitx5, Neovim, Geany, Thunar 等）を配置しました"
 fi
 # Firefox ESR 軽量設定スクリプトの配置
+for script in session-save.sh session-restore.sh; do
+    if [ -f "home/hito/.local/bin/$script" ]; then
+        mkdir -p "$TARGET_HOME/.local/bin"
+        cp -f "home/hito/.local/bin/$script" "$TARGET_HOME/.local/bin/"
+        chmod +x "$TARGET_HOME/.local/bin/$script"
+    fi
+done
+
 if [ -f "home/hito/.local/bin/firefox-esr-light.sh" ]; then
     mkdir -p "$TARGET_HOME/.local/bin"
     cp -f home/hito/.local/bin/firefox-esr-light.sh "$TARGET_HOME/.local/bin/"
@@ -269,8 +277,10 @@ apk add python3 py3-pip py3-virtualenv
 # 10. i3wm 関連パッケージのインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
-apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet
+apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
+
+su - "$TARGET_USER" -c 'pipx install i3-resurrect || pipx upgrade i3-resurrect'
 
 # ------------------------------------------------------------------------------
 # 完了
