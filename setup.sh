@@ -282,10 +282,23 @@ apk add python3 py3-pip py3-virtualenv
 # 10. i3wm 関連パッケージのインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
-apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop zsh
+apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop zsh earlyoom brightnessctl
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
 
 su - "$TARGET_USER" -c 'pipx install i3-resurrect || pipx upgrade i3-resurrect'
+
+# 軽量化設定（earlyoom / sysctl / noatime / tmpfsログ / fstrim）
+rc-update add earlyoom default 2>/dev/null || true
+if [ -f "etc/sysctl.d/99-x205ta.conf" ]; then
+    mkdir -p /etc/sysctl.d
+    cp -f etc/sysctl.d/99-x205ta.conf /etc/sysctl.d/
+    sysctl -p /etc/sysctl.d/99-x205ta.conf 2>/dev/null || true
+fi
+sed -i 's/\(ext4\s\+\)defaults/\1defaults,noatime/' /etc/fstab 2>/dev/null || true
+grep -q '^tmpfs /var/log' /etc/fstab || echo 'tmpfs /var/log tmpfs defaults,noatime,mode=0755,size=32M 0 0' >> /etc/fstab
+mkdir -p /etc/periodic/weekly
+printf '#!/bin/sh\nfstrim -a\n' > /etc/periodic/weekly/fstrim
+chmod +x /etc/periodic/weekly/fstrim
 
 # ------------------------------------------------------------------------------
 # 完了
