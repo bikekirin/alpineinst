@@ -209,3 +209,7 @@ bar {
 #
 # Please remove the following exec line:
 #######################################################################
+
+# セッション保存・復元（i3-resurrect）
+bindsym $mod+Shift+s exec --no-startup-id $HOME/.local/bin/session-save.sh
+exec --no-startup-id $HOME/.local/bin/session-restore.sh
