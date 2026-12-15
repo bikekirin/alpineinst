@@ -282,7 +282,7 @@ apk add python3 py3-pip py3-virtualenv
 # 10. i3wm 関連パッケージのインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
-apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop zsh earlyoom brightnessctl
+apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
 
 su - "$TARGET_USER" -c 'pipx install i3-resurrect || pipx upgrade i3-resurrect'
