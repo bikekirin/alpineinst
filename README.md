@@ -72,8 +72,8 @@ doas cp boot/efi/boot/grub/grub.cfg /boot/efi/boot/grub/
 1. 設定ファイル `/etc/apk/repositories`
 `community` リポジトリのコメントアウトを外し、testing版パッケージ（fcitx5-mozc等）を利用する場合は `@testing` タグ付きリポジトリを追加します。
 ```text
-http://dl-cdn.alpinelinux.org/alpine/v3.20/main
-http://dl-cdn.alpinelinux.org/alpine/v3.20/community
+http://dl-cdn.alpinelinux.org/alpine/v3.24/main
+http://dl-cdn.alpinelinux.org/alpine/v3.24/community
 @testing http://dl-cdn.alpinelinux.org/alpine/edge/testing
 ```
 2. インデックス更新
@@ -193,9 +193,13 @@ IceWM と切り替えて i3wm を利用する場合は、以下のパッケー�
 doas apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet
 # IceWM・ターミナル・設定ファイルのあるアプリ・土台
 # （setup.sh の [10/10] でも同じものをインストールします）
-doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
+doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
 ```
-2. i3 用起動スクリプト `~/.xinitrc.i3` の配置
+2. IceWM 用起動スクリプト `~/.xinitrc` と i3 用 `~/.xinitrc.i3` の配置
+```sh
+cp home/hito/.xinitrc ~/.xinitrc
+chmod +x ~/.xinitrc
+```
 ```sh
 cp home/hito/.xinitrc.i3 ~/.xinitrc.i3
 chmod +x ~/.xinitrc.i3
