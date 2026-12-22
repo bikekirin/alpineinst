@@ -115,8 +115,8 @@ if [ -f "etc/apk/repositories" ]; then
     cp etc/apk/repositories /etc/apk/repositories
 else
     cat << 'EOF' > /etc/apk/repositories
-http://dl-cdn.alpinelinux.org/alpine/v3.20/main
-http://dl-cdn.alpinelinux.org/alpine/v3.20/community
+http://dl-cdn.alpinelinux.org/alpine/v3.24/main
+http://dl-cdn.alpinelinux.org/alpine/v3.24/community
 @testing http://dl-cdn.alpinelinux.org/alpine/edge/testing
 EOF
 fi
@@ -222,6 +222,13 @@ fi
 EOF
 fi
 
+# ~/.xinitrc の配置（IceWM版。~/.use-i3 が無いとき startx が読む）
+if [ -f "home/hito/.xinitrc" ]; then
+    cp -f home/hito/.xinitrc "$TARGET_HOME/.xinitrc"
+    chmod +x "$TARGET_HOME/.xinitrc"
+    chown "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.xinitrc" 2>/dev/null || true
+fi
+
 # ~/.xinitrc.i3 の配置
 if [ -f "home/hito/.xinitrc.i3" ]; then
     cp -f home/hito/.xinitrc.i3 "$TARGET_HOME/.xinitrc.i3"
@@ -283,7 +290,7 @@ apk add python3 py3-pip py3-virtualenv
 # ------------------------------------------------------------------------------
 echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
 apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim
-apk add icewm xfce4-terminal thunar geany netsurf neovim xinit dbus firefox-esr
+apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
 
 su - "$TARGET_USER" -c 'pipx install i3-resurrect || pipx upgrade i3-resurrect'
 
