@@ -185,38 +185,37 @@ chmod +x ~/.icewm/startup
 
 ---
 
-## i3wm 環境の導入・起動設定
-IceWM と切り替えて i3wm を利用する場合は、以下のパッケージ導入および起動設定を行います。
+## IceWM / Conky の導入・起動設定
+IceWM と、デスクトップ右側に表示する Conky を利用します。
 
 1. パッケージのインストール
 ```sh
-doas apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet
+doas apk add network-manager-applet
 # IceWM・ターミナル・設定ファイルのあるアプリ・土台
 # （setup.sh の [10/10] でも同じものをインストールします）
 doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
+# Conky（天気取得の curl と絵文字・DejaVu フォント）
+doas apk add conky curl font-noto-emoji font-dejavu
 ```
-2. IceWM 用起動スクリプト `~/.xinitrc` と i3 用 `~/.xinitrc.i3` の配置
+2. IceWM 用起動スクリプト `~/.xinitrc` の配置
 ```sh
 cp home/hito/.xinitrc ~/.xinitrc
 chmod +x ~/.xinitrc
 ```
-```sh
-cp home/hito/.xinitrc.i3 ~/.xinitrc.i3
-chmod +x ~/.xinitrc.i3
-```
-3. `~/.profile` での起動切り替え設定（任意）
-`~/.use-i3` ファイルの有無で IceWM と i3wm を切り替えられるようにします：
+`~/.xinitrc` が fcitx5 と Conky を起動してから IceWM を起動します。
+3. `~/.profile` での自動起動設定（任意）
+tty1 ログイン時に自動で X（IceWM）を起動します：
 ```sh
 if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-    if [ -f "$HOME/.use-i3" ]; then
-        exec startx "$HOME/.xinitrc.i3"
-    else
-        exec startx
-    fi
+    exec startx
 fi
 ```
-- i3wm を有効化する場合: `touch ~/.use-i3`
-- IceWM に戻す場合: `rm ~/.use-i3`
+
+### Conky の表示内容
+設定は `home/hito/.config/conky/`（`conky.conf` と `mycalendar.py`）で、`~/.config` 配置時に一緒にコピーされます。時計は表示しません。
+- 一番上に伊丹市の天気（マーク・右寄せの天気／気温／風）
+- 英語カレンダー（日曜始まり、今日は緑）
+- システム情報（CPU・温度・メモリ・ファイルシステム・バッテリー・Wi-Fi・プロセス）
 
 ---
 
@@ -233,7 +232,7 @@ doas apk add py3-virtualenv
 ---
 
 ## ユーザー設定ファイル（~/.config）の設定
-本リポジトリに含まれる各種アプリケーション設定（i3wm、i3status、fcitx5、Geany、Thunar 等）をユーザーのホームディレクトリに配置します。
+本リポジトリに含まれる各種アプリケーション設定（conky、fcitx5、Geany、Thunar 等）をユーザーのホームディレクトリに配置します。
 
 ```sh
 # ディレクトリを作成して設定ファイルを配置
@@ -242,8 +241,7 @@ cp -r home/hito/.config/* ~/.config/
 ```
 
 ### 反映される主な設定
-- **i3wm (`~/.config/i3/`)**: モディファイアキー（Windows キー / `Mod4`）、ウィンドウ境界線（`default_border pixel 2`）、i3bar 設定（`config`）
-- **i3status (`~/.config/i3status/`)**: i3bar に表示するステータス項目（WiFi、LAN、バッテリー、ディスク、ロード、メモリ、時刻）設定（`config`）
+- **Conky (`~/.config/conky/`)**: 伊丹市の天気・英語カレンダー・システム情報の表示設定（`conky.conf`, `mycalendar.py`）
 - **fcitx5 (`~/.config/fcitx5/`)**: 日本語入力（Mozc）の有効化設定（`profile`）、キーバインド設定（`config`）
 - **Neovim (`~/.config/nvim/`)**: 挿入モード時の `jj` で Esc（ノーマルモード復帰）キーマッピング（`init.lua`）
 - **Geany (`~/.config/geany/`)**: フォントやインデント等のエディタ設定（`geany.conf`）、Markdown プレビューコマンド定義（`filedefs/`）
