@@ -211,29 +211,18 @@ fi
 if ! grep -q "exec startx" "$PROFILE_FILE"; then
     cat << 'EOF' >> "$PROFILE_FILE"
 
-# tty1 ログイン時に自動で X を起動（~/.use-i3 がある場合は i3wm を起動）
+# tty1 ログイン時に自動で X（IceWM）を起動
 if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-    if [ -f "$HOME/.use-i3" ]; then
-        exec startx "$HOME/.xinitrc.i3"
-    else
-        exec startx
-    fi
+    exec startx
 fi
 EOF
 fi
 
-# ~/.xinitrc の配置（IceWM版。~/.use-i3 が無いとき startx が読む）
+# ~/.xinitrc の配置（IceWM版。startx が読む）
 if [ -f "home/hito/.xinitrc" ]; then
     cp -f home/hito/.xinitrc "$TARGET_HOME/.xinitrc"
     chmod +x "$TARGET_HOME/.xinitrc"
     chown "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.xinitrc" 2>/dev/null || true
-fi
-
-# ~/.xinitrc.i3 の配置
-if [ -f "home/hito/.xinitrc.i3" ]; then
-    cp -f home/hito/.xinitrc.i3 "$TARGET_HOME/.xinitrc.i3"
-    chmod +x "$TARGET_HOME/.xinitrc.i3"
-    chown "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.xinitrc.i3" 2>/dev/null || true
 fi
 
 # ~/.icewm/startup の作成
@@ -256,7 +245,7 @@ if [ -d "home/hito/.config" ]; then
     mkdir -p "$TARGET_HOME/.config"
     cp -r home/hito/.config/* "$TARGET_HOME/.config/"
     chown -R "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.config"
-    echo "   -> $TARGET_HOME/.config に設定ファイル（i3, i3status, fcitx5, Neovim, Geany, Thunar 等）を配置しました"
+    echo "   -> $TARGET_HOME/.config に設定ファイル（conky, fcitx5, Neovim, Geany, Thunar 等）を配置しました"
 fi
 # .zshrc の配置（プロンプトにディレクトリとgitブランチを表示）
 if [ -f "home/hito/.zshrc" ]; then
@@ -264,14 +253,6 @@ if [ -f "home/hito/.zshrc" ]; then
     chown "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.zshrc" 2>/dev/null || true
 fi
 # Firefox ESR 軽量設定スクリプトの配置
-for script in session-save.sh session-restore.sh; do
-    if [ -f "home/hito/.local/bin/$script" ]; then
-        mkdir -p "$TARGET_HOME/.local/bin"
-        cp -f "home/hito/.local/bin/$script" "$TARGET_HOME/.local/bin/"
-        chmod +x "$TARGET_HOME/.local/bin/$script"
-    fi
-done
-
 if [ -f "home/hito/.local/bin/firefox-esr-light.sh" ]; then
     mkdir -p "$TARGET_HOME/.local/bin"
     cp -f home/hito/.local/bin/firefox-esr-light.sh "$TARGET_HOME/.local/bin/"
@@ -286,13 +267,11 @@ echo "==> [9/10] Python3 関連パッケージのインストール..."
 apk add python3 py3-pip py3-virtualenv
 
 # ------------------------------------------------------------------------------
-# 10. i3wm 関連パッケージのインストール
+# 10. IceWM / アプリケーション / Conky のインストール
 # ------------------------------------------------------------------------------
-echo "==> [10/10] i3wm / IceWM / アプリケーションのインストール..."
-apk add i3wm i3status dmenu dex xautolock i3lock network-manager-applet pipx xdotool xprop zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim
+echo "==> [10/10] IceWM / アプリケーション / Conky のインストール..."
+apk add network-manager-applet zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim conky curl font-noto-emoji font-dejavu
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
-
-su - "$TARGET_USER" -c 'pipx install i3-resurrect || pipx upgrade i3-resurrect'
 
 # 軽量化設定（earlyoom / sysctl / noatime / tmpfsログ / fstrim）
 rc-update add earlyoom default 2>/dev/null || true
@@ -318,5 +297,4 @@ echo " 1. システムを再起動するか、ログインし直してくださ�
 echo " 2. X11 (IceWM) 起動後、日本語入力 (fcitx5-mozc) や Geany、Thunar などの"
 echo "    設定が自動で反映されていることを確認してください。"
 echo "    （入力設定を変更したい場合はターミナルで fcitx5-configtool を実行）"
-echo " 3. i3wm を使用する場合は touch ~/.use-i3 を実行して再ログインしてください。"
 echo "=========================================================="
