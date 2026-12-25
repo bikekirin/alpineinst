@@ -234,6 +234,21 @@ fcitx5 -d &
 EOF
 chmod +x "$STARTUP_FILE"
 
+# ~/.icewm/preferences の配置（Logout メニューの Shutdown / Reboot）
+if [ -f "home/hito/.icewm/preferences" ]; then
+    cp -f home/hito/.icewm/preferences "$TARGET_HOME/.icewm/preferences"
+fi
+
+# 電源off / 再起動用スクリプトと doas 設定
+# （IceWM からはパスワード入力できないため、この2つだけ nopass にする。
+#   /etc/doas.d/*.conf が /etc/doas.conf より優先されるので doas.d に置く）
+mkdir -p /usr/local/bin /etc/doas.d
+printf '#!/bin/sh\nexec /sbin/poweroff\n' > /usr/local/bin/poweroff-now
+printf '#!/bin/sh\nexec /sbin/reboot\n' > /usr/local/bin/reboot-now
+chmod +x /usr/local/bin/poweroff-now /usr/local/bin/reboot-now
+printf 'permit nopass %s cmd /usr/local/bin/poweroff-now\npermit nopass %s cmd /usr/local/bin/reboot-now\n' "$TARGET_USER" "$TARGET_USER" > /etc/doas.d/30-power.conf
+chmod 600 /etc/doas.d/30-power.conf
+
 # 権限を一般ユーザーに設定
 chown -R "$TARGET_USER":"$TARGET_USER" "$TARGET_HOME/.icewm" "$PROFILE_FILE" 2>/dev/null || true
 
