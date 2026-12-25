@@ -196,6 +196,8 @@ doas apk add network-manager-applet
 doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
 # Conky（天気取得の curl と絵文字・DejaVu フォント）
 doas apk add conky curl font-noto-emoji font-dejavu
+# ショートカットキー用（Mod+d の dmenu、Mod+Shift+x の xdotool）
+doas apk add dmenu xdotool
 ```
 2. IceWM 用起動スクリプト `~/.xinitrc` の配置
 ```sh
@@ -224,6 +226,17 @@ fi
 setup.sh がその2スクリプトと `/etc/doas.d/30-power.conf`（この2つだけ
 パスワード無し、600）を配置します。`/etc/doas.d/*.conf` は
 `/etc/doas.conf` より優先されるため、doas.d に置く必要があります。
+
+### IceWM のショートカットキー
+設定は `home/hito/.icewm/keys` で、setup.sh が `~/.icewm/keys` に配置します。Mod は Windows キーです。
+
+| キー | 動作 |
+| --- | --- |
+| Mod+d | dmenu（アプリ起動メニュー） |
+| Mod+b | firefox-esr |
+| Mod+Enter | xfce4-terminal |
+| Mod+Shift+x | アクティブなウィンドウを閉じる（xdotool） |
+| Ctrl+Alt+p | タッチパッドリセット |
 
 ---
 

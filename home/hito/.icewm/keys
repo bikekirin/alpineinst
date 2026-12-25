@@ -1,0 +1,5 @@
+key "Ctrl+Alt+p" doas /usr/local/bin/touchpad-reset
+key "Super+d" dmenu_run
+key "Super+b" firefox-esr
+key "Super+Return" xfce4-terminal
+key "Super+Shift+x" xdotool getactivewindow windowclose
