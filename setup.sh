@@ -239,6 +239,11 @@ if [ -f "home/hito/.icewm/preferences" ]; then
     cp -f home/hito/.icewm/preferences "$TARGET_HOME/.icewm/preferences"
 fi
 
+# ~/.icewm/keys の配置（ショートカットキー）
+if [ -f "home/hito/.icewm/keys" ]; then
+    cp -f home/hito/.icewm/keys "$TARGET_HOME/.icewm/keys"
+fi
+
 # 電源off / 再起動用スクリプトと doas 設定
 # （IceWM からはパスワード入力できないため、この2つだけ nopass にする。
 #   /etc/doas.d/*.conf が /etc/doas.conf より優先されるので doas.d に置く）
@@ -285,7 +290,7 @@ apk add python3 py3-pip py3-virtualenv
 # 10. IceWM / アプリケーション / Conky のインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] IceWM / アプリケーション / Conky のインストール..."
-apk add network-manager-applet zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim conky curl font-noto-emoji font-dejavu
+apk add network-manager-applet zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim conky curl dmenu xdotool font-noto-emoji font-dejavu
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
 
 # 軽量化設定（earlyoom / sysctl / noatime / tmpfsログ / fstrim）
