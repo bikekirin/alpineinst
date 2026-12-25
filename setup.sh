@@ -290,7 +290,7 @@ apk add python3 py3-pip py3-virtualenv
 # 10. IceWM / アプリケーション / Conky のインストール
 # ------------------------------------------------------------------------------
 echo "==> [10/10] IceWM / アプリケーション / Conky のインストール..."
-apk add network-manager-applet zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim conky curl dmenu xdotool font-noto-emoji font-dejavu
+apk add network-manager-applet zsh earlyoom earlyoom-openrc brightnessctl brightnessctl-udev fstrim conky curl dmenu xdotool scrot font-noto-emoji font-dejavu
 apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
 
 # 軽量化設定（earlyoom / sysctl / noatime / tmpfsログ / fstrim）

@@ -196,8 +196,8 @@ doas apk add network-manager-applet
 doas apk add icewm xfce4-terminal thunar geany netsurf neovim xinit xorg-server dbus firefox-esr
 # Conky（天気取得の curl と絵文字・DejaVu フォント）
 doas apk add conky curl font-noto-emoji font-dejavu
-# ショートカットキー用（Mod+d の dmenu、Mod+Shift+x の xdotool）
-doas apk add dmenu xdotool
+# ショートカットキー用（Mod+d の dmenu、Mod+Shift+x の xdotool、スクリーンショットの scrot）
+doas apk add dmenu xdotool scrot
 ```
 2. IceWM 用起動スクリプト `~/.xinitrc` の配置
 ```sh
@@ -236,6 +236,7 @@ setup.sh がその2スクリプトと `/etc/doas.d/30-power.conf`（この2つ�
 | Mod+b | firefox-esr |
 | Mod+Enter | xfce4-terminal |
 | Mod+Shift+x | アクティブなウィンドウを閉じる（xdotool） |
+| Pause（PrintScreen） | スクリーンショットを `~/Pictures/` に保存（scrot）。X205TA の PrintScreen キーは Pause として認識される |
 | Ctrl+Alt+p | タッチパッドリセット |
 
 ---
