@@ -1,0 +1,2 @@
+ShutdownCommand="doas /usr/local/bin/poweroff-now"
+RebootCommand="doas /usr/local/bin/reboot-now"

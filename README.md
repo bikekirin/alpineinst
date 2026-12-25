@@ -217,6 +217,14 @@ fi
 - 英語カレンダー（日曜始まり、今日は緑）
 - システム情報（CPU・温度・メモリ・ファイルシステム・バッテリー・Wi-Fi・プロセス）
 
+### IceWM の Shutdown / Reboot
+タスクバー左のメニュー Logout → Shutdown / Reboot で電源off・再起動できます。
+`~/.icewm/preferences`（リポジトリの `home/hito/.icewm/preferences`）が
+`doas /usr/local/bin/poweroff-now` / `doas /usr/local/bin/reboot-now` を呼び、
+setup.sh がその2スクリプトと `/etc/doas.d/30-power.conf`（この2つだけ
+パスワード無し、600）を配置します。`/etc/doas.d/*.conf` は
+`/etc/doas.conf` より優先されるため、doas.d に置く必要があります。
+
 ---
 
 ## Pythonインストール
