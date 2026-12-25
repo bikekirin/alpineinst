@@ -1,5 +1,7 @@
 # x205ta2g32g Alpine Linux icewmの設定方法
 
+![ASUS X205TA IceWM + Conky デスクトップ](docs/screenshot.png)
+
 ## 内蔵eccから起動しない不具合解消
 boot/efi/EFI/BOOT/BOOTIA32.EFI
 boot/efi/EFI/BOOT/grub.cfg
