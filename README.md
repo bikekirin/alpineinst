@@ -2,6 +2,10 @@
 
 ![ASUS X205TA IceWM + Conky デスクトップ](docs/screenshot.png)
 
+## 再インストール後の起動修復手順
+
+ASUS X205TAにAlpine Linuxを内蔵eMMCへ再インストールした後、USBを抜くとBIOSへ戻る、または`grub>`で停止する場合は、[ASUS X205TA Alpine linux syufuku.md](ASUS%20X205TA%20Alpine%20linux%20syufuku.md)を参照してください。32bit UEFI用の`BOOTIA32.EFI`とGRUB設定をESPへ配置して、内蔵eMMCから起動できるようにする手順をまとめています。
+
 ## 内蔵eccから起動しない不具合解消
 boot/efi/EFI/BOOT/BOOTIA32.EFI
 boot/efi/EFI/BOOT/grub.cfg
